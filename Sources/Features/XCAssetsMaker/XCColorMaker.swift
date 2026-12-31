@@ -62,13 +62,13 @@ public struct XCColorMaker: MissionInstance, XCMaker {
     
     public init() {}
     
-    func records(_ inputs: [String]) async throws -> [XCColorMaker.Record] {
+    func records(_ inputs: [String], parseColor: (String) throws -> StemColor = StemColor.init(throwing:)) async throws -> [XCColorMaker.Record] {
         var set = Set<String>()
         return try await files(from: inputs)
             .compactMap({ try? JSON($0.data()) })
-            .map(parse(from:))
-            .filter({ !$0.isEmpty })
-            .flatMap({ $0 })
+            .flatMap(\.arrayValue)
+            .compactMap { Record(from: $0, parseColor: parseColor) }
+            .flatMap(\.splitByName)
             .reversed()
             .filter({ set.insert($0.names[0]).inserted })
             .sorted(by: { $0.names[0] > $1.names[0] })
@@ -86,8 +86,8 @@ extension XCColorMaker {
         let dark: StemColor?
         let space: String
         
-        init?(from json: JSON) {
-            guard let any = try? StemColor(throwing: json["any"].stringValue) else {
+        init?(from json: JSON, parseColor: (String) throws -> StemColor = StemColor.init(throwing:)) {
+            guard let any = try? parseColor(json["any"].stringValue) else {
                 return nil
             }
             
@@ -99,12 +99,12 @@ extension XCColorMaker {
             
             var light: StemColor?
             if let item = json["light"].string {
-                light = try? StemColor(throwing: item)
+                light = try? parseColor(item)
             }
             
             var dark: StemColor?
             if let item = json["dark"].string {
-                dark = try? StemColor(throwing: item)
+                dark = try? parseColor(item)
             }
             
             self.names = names
@@ -130,13 +130,6 @@ extension XCColorMaker {
 }
 
 private extension XCColorMaker {
-    
-    func parse(from json: JSON) throws -> [Record] {
-        return json.arrayValue
-            .compactMap(Record.init(from:))
-            .map(\.splitByName)
-            .flatMap({ $0 })
-    }
     
     func asset(from record: Record) throws -> XCAsset<XCColor> {
         var list = [XCColor]()

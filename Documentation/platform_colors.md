@@ -109,6 +109,7 @@ harmonyos_colors:
   inputs:
     - colors.json
   output: entry/src/main/resources/base/element/color.json
+  output_dark: entry/src/main/resources/dark/element/color.json
   color_prefix_when_name_is_hex: "c_"
 ```
 
@@ -117,5 +118,10 @@ harmonyos_colors:
 | 字段名 | 描述 | 类型 | 默认值 | 是否必填 |
 | :--- | :--- | :--- | :--- | :--- |
 | inputs | 颜色 JSON 文件路径列表 | [string] | | 是 |
-| output | 输出 `.json` 文件路径 | string | | 是 |
+| output | 默认颜色文件路径，使用 `any` | string | | 是 |
+| output_dark | 深色文件路径，使用 `dark`，缺失时回退到 `any` | string | | 否 |
 | color_prefix_when_name_is_hex | 当颜色名为 Hex 时添加的前缀 | string | c_ | 否 |
+
+省略 `output_dark` 时沿用原来的六位 RGB 输出。配置后，两套资源的名称和排序一致，半透明色从 `#RRGGBBAA` 转为鸿蒙的 `#AARRGGBB`。
+
+请为 `output_dark` 指定独立的生成文件路径。非空色表中所有颜色的深浅色值都相同时，不生成深色文件，并清理该路径下已有的颜色资源。
