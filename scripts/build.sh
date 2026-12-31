@@ -125,8 +125,20 @@ mkdir -p .release
 echo "Building universal binary..."
 swift build -c release --arch arm64 --arch x86_64
 
-# 复制构建产物
-cp .build/apple/Products/Release/abrarion .release/
+# 复制构建产物（Swift 6 起输出到 .build/out，旧版本在 .build/apple）
+BINARY_PATH=""
+for candidate in ".build/out/Products/Release/abrarion" ".build/apple/Products/Release/abrarion"; do
+    if [ -f "$candidate" ]; then
+        BINARY_PATH="$candidate"
+        break
+    fi
+done
+
+if [ -z "$BINARY_PATH" ]; then
+    echo "错误: 未找到构建产物 abrarion"
+    exit 1
+fi
+cp "$BINARY_PATH" .release/
 
 # 创建 tarball
 cd .release

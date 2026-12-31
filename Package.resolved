@@ -21,10 +21,19 @@
     {
       "identity" : "stem",
       "kind" : "remoteSourceControl",
-      "location" : "git@github.com:linhay/Stem.git",
+      "location" : "https://github.com/linhay/Stem",
       "state" : {
         "revision" : "fe88a25503aa55313938008a781d9bf8dc821c74",
         "version" : "2.1.0"
+      }
+    },
+    {
+      "identity" : "stfilepath",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/linhay/STFilePath",
+      "state" : {
+        "revision" : "1d2732e0b1affb46fe7ab213521fa2c9c35c5211",
+        "version" : "1.3.7"
       }
     },
     {

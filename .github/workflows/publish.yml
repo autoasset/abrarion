@@ -30,7 +30,13 @@ jobs:
         run: |
           VERSION=${{ steps.version.outputs.VERSION }}
           mkdir -p .release
-          cp .build/apple/Products/Release/abrarion .release/
+          for candidate in .build/out/Products/Release/abrarion .build/apple/Products/Release/abrarion; do
+            if [ -f "$candidate" ]; then
+              cp "$candidate" .release/
+              break
+            fi
+          done
+          test -f .release/abrarion
           cd .release
           tar -czf abrarion-${VERSION}.tar.gz abrarion
           SHA256=$(shasum -a 256 abrarion-${VERSION}.tar.gz | cut -d ' ' -f 1)
